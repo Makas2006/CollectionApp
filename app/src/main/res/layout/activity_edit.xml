@@ -1,0 +1,28 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="#FFFFFF">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp" android:focusableInTouchMode="true">
+        <ImageView android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="180dp"
+            android:scaleType="fitCenter" android:background="#ECEFF1" android:contentDescription="@string/photo" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:textColor="#222222" android:id="@+id/galleryButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/select_photo" />
+            <Button android:textColor="#222222" android:id="@+id/removePhoto" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/remove_photo" />
+        </LinearLayout>
+        <TextView android:textColor="#222222" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/name" />
+        <EditText android:textColor="#222222" android:textColorHint="#666666" android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/name_hint" android:inputType="textCapSentences" android:maxLength="100" android:singleLine="true" />
+        <TextView android:textColor="#222222" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/category" />
+        <Button android:textColor="#222222" android:id="@+id/category" android:layout_width="match_parent" android:layout_height="48dp" android:text="@string/stamps" />
+        <TextView android:textColor="#222222" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/year" />
+        <EditText android:textColor="#222222" android:textColorHint="#666666" android:id="@+id/year" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/year_hint" android:inputType="number" android:maxLength="4" />
+        <TextView android:textColor="#222222" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/description" />
+        <EditText android:textColor="#222222" android:textColorHint="#666666" android:id="@+id/description" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/description_hint" android:inputType="textMultiLine|textCapSentences" android:gravity="top" android:minLines="3" android:maxLength="1000" />
+        <Button android:textColor="#222222" android:id="@+id/saveButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/save" />
+        <Button android:textColor="#222222" android:id="@+id/deleteButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/delete_item" android:visibility="gone" />
+        <Button android:textColor="#222222" android:id="@+id/backButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back" />
+    </LinearLayout>
+</ScrollView>

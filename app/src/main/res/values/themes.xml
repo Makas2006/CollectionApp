@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.CollectionApp" parent="android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#405B78</item>
+        <item name="android:colorPrimaryDark">#2D435A</item>
+        <item name="android:colorAccent">#405B78</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+    </style>
+</resources>

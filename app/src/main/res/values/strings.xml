@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Моя колекція</string>
+    <string name="stamps">Марки</string>
+    <string name="coins">Монети</string>
+    <string name="models">Моделі</string>
+    <string name="choose_category">Оберіть категорію</string>
+    <string name="add_item">Додати предмет</string>
+    <string name="sort">Сортування</string>
+    <string name="about">Про застосунок</string>
+    <string name="exit">Вихід</string>
+    <string name="item_title">Предмет колекції</string>
+    <string name="photo">Фото предмета</string>
+    <string name="select_photo">Вибрати фото</string>
+    <string name="remove_photo">Прибрати фото</string>
+    <string name="name">Назва</string>
+    <string name="name_hint">Введіть назву предмета</string>
+    <string name="category">Категорія</string>
+    <string name="year">Рік випуску</string>
+    <string name="year_hint">Наприклад, 2018</string>
+    <string name="description">Опис</string>
+    <string name="description_hint">Особливості предмета</string>
+    <string name="save">Зберегти</string>
+    <string name="delete_item">Видалити предмет</string>
+    <string name="back">Назад</string>
+    <string name="edit_item">Редагувати / видалити</string>
+    <string-array name="categories">
+        <item>@string/stamps</item>
+        <item>@string/coins</item>
+        <item>@string/models</item>
+    </string-array>
+</resources>
