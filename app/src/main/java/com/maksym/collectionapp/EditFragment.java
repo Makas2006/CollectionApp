@@ -1,6 +1,8 @@
 package com.maksym.collectionapp;
 
 import android.app.Activity;
+import android.app.Fragment;
+import android.app.FragmentManager;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.DialogInterface;
@@ -12,13 +14,15 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Button;
 import android.widget.Toast;
 
-public class EditActivity extends Activity implements View.OnClickListener {
+public class EditFragment extends Fragment implements View.OnClickListener {
     private static final int PICK_PHOTO = 1;
     private DBHelper db;
     private EditText name, year, description;
@@ -29,29 +33,38 @@ public class EditActivity extends Activity implements View.OnClickListener {
     private long id;
     private String originalPhoto = "", currentPhoto = "";
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_edit);
-        db = new DBHelper(this);
-        name = findViewById(R.id.name);
-        year = findViewById(R.id.year);
-        description = findViewById(R.id.description);
-        category = (Button) findViewById(R.id.category);
-        categories = getResources().getStringArray(R.array.categories);
-        preview = (ImageView) findViewById(R.id.preview);
-        galleryButton = (Button) findViewById(R.id.galleryButton);
-        removePhoto = (Button) findViewById(R.id.removePhoto);
-        saveButton = (Button) findViewById(R.id.saveButton);
-        deleteButton = (Button) findViewById(R.id.deleteButton);
-        backButton = (Button) findViewById(R.id.backButton);
-        id = getIntent().getLongExtra("id", -1);
-        setCategory(getIntent().getIntExtra("category", 0));
+    public static EditFragment newInstance(long id) {
+        EditFragment fragment = new EditFragment();
+        Bundle args = new Bundle();
+        args.putLong("id", id);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
-        if (id == -1) {
-            setTitle("Додати предмет");
-        } else {
-            setTitle("Редагувати предмет");
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_edit, container, false);
+    }
+
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        db = new DBHelper(getActivity());
+        name = view.findViewById(R.id.name);
+        year = view.findViewById(R.id.year);
+        description = view.findViewById(R.id.description);
+        category = (Button) view.findViewById(R.id.category);
+        categories = getResources().getStringArray(R.array.categories);
+        preview = (ImageView) view.findViewById(R.id.preview);
+        galleryButton = (Button) view.findViewById(R.id.galleryButton);
+        removePhoto = (Button) view.findViewById(R.id.removePhoto);
+        saveButton = (Button) view.findViewById(R.id.saveButton);
+        deleteButton = (Button) view.findViewById(R.id.deleteButton);
+        backButton = (Button) view.findViewById(R.id.backButton);
+        id = getArguments().getLong("id", -1);
+        setCategory(0);
+
+        if (id != -1) {
             Cursor cursor = db.getItem(id);
             if (cursor.moveToFirst()) {
                 name.setText(cursor.getString(cursor.getColumnIndexOrThrow("name")));
@@ -66,7 +79,7 @@ public class EditActivity extends Activity implements View.OnClickListener {
             } else {
                 cursor.close();
                 toast("Предмет не знайдено");
-                finish();
+                getFragmentManager().popBackStack();
                 return;
             }
             cursor.close();
@@ -93,7 +106,7 @@ public class EditActivity extends Activity implements View.OnClickListener {
     public void onClick(View v) {
         int button = v.getId();
         if (button == R.id.category) {
-            new AlertDialog.Builder(this).setTitle("Оберіть категорію")
+            new AlertDialog.Builder(getActivity()).setTitle("Оберіть категорію")
                     .setSingleChoiceItems(categories, categoryIndex, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
@@ -117,14 +130,14 @@ public class EditActivity extends Activity implements View.OnClickListener {
         } else if (button == R.id.deleteButton) {
             confirmDelete();
         } else if (button == R.id.backButton) {
-            finish();
+            getFragmentManager().popBackStack();
         }
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_PHOTO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+        if (requestCode == PICK_PHOTO && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
             try {
                 replacePhoto(copyPhoto(data.getData()));
             } catch (Exception e) {
@@ -134,13 +147,13 @@ public class EditActivity extends Activity implements View.OnClickListener {
     }
 
     private String copyPhoto(Uri uri) throws IOException {
-        File dir = new File(getFilesDir(), "photos");
+        File dir = new File(getActivity().getFilesDir(), "photos");
         if (!dir.exists() && !dir.mkdirs()) {
             throw new IOException("Не вдалося створити папку");
         }
         String fileName = "photo_" + System.currentTimeMillis() + ".img";
         File file = new File(dir, fileName);
-        try (InputStream in = getContentResolver().openInputStream(uri);
+        try (InputStream in = getActivity().getContentResolver().openInputStream(uri);
              FileOutputStream out = new FileOutputStream(file)) {
             if (in == null) throw new IOException("Фото не відкрито");
             byte[] buffer = new byte[4096];
@@ -158,7 +171,7 @@ public class EditActivity extends Activity implements View.OnClickListener {
     }
 
     private void showPhoto() {
-        ItemActivity.showPhoto(this, preview, currentPhoto);
+        ItemFragment.showPhoto(getActivity(), preview, currentPhoto);
     }
 
     private void replacePhoto(String photo) {
@@ -204,11 +217,11 @@ public class EditActivity extends Activity implements View.OnClickListener {
 
 
         toast("Предмет збережено");
-        finish();
+        getFragmentManager().popBackStack();
     }
 
     private void confirmDelete() {
-        new AlertDialog.Builder(this).setTitle("Видалення")
+        new AlertDialog.Builder(getActivity()).setTitle("Видалення")
                 .setMessage("Видалити цей предмет з колекції?")
                 .setNegativeButton("Скасувати", null)
                 .setPositiveButton("Видалити", new DialogInterface.OnClickListener() {
@@ -217,29 +230,37 @@ public class EditActivity extends Activity implements View.OnClickListener {
                         if (db.delete(id) > 0) {
 
                             toast("Предмет видалено");
-                            finish();
+                            getFragmentManager().popBackStack("item", FragmentManager.POP_BACK_STACK_INCLUSIVE);
                         }
                     }
                 }).show();
     }
 
     private void toast(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(getActivity(), message, Toast.LENGTH_SHORT).show();
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        outState.putString("name", name.getText().toString());
-        outState.putString("year", year.getText().toString());
-        outState.putString("description", description.getText().toString());
-        outState.putInt("category", categoryIndex);
-        outState.putString("photo", currentPhoto);
+    public void onSaveInstanceState(Bundle outState) {
+        if (name != null) {
+            outState.putString("name", name.getText().toString());
+            outState.putString("year", year.getText().toString());
+            outState.putString("description", description.getText().toString());
+            outState.putInt("category", categoryIndex);
+            outState.putString("photo", currentPhoto);
+        }
         super.onSaveInstanceState(outState);
     }
 
     @Override
-    protected void onDestroy() {
+    public void onResume() {
+        super.onResume();
+        getActivity().setTitle(id == -1 ? "Додати предмет" : "Редагувати предмет");
+    }
+
+    @Override
+    public void onDestroyView() {
         db.close();
-        super.onDestroy();
+        super.onDestroyView();
     }
 }

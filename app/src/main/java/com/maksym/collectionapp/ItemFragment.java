@@ -1,53 +1,66 @@
 package com.maksym.collectionapp;
 
 import android.app.Activity;
-import android.content.Intent;
+import android.app.Fragment;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import java.io.File;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class ItemActivity extends Activity {
+public class ItemFragment extends Fragment {
     DBHelper db;
     long id;
     TextView tvName, tvCategory, tvYear, tvDescription;
     ImageView photo;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_item);
-        db = new DBHelper(this);
-        id = getIntent().getLongExtra("id", -1);
-        tvName = (TextView) findViewById(R.id.tvName);
-        tvCategory = (TextView) findViewById(R.id.tvCategory);
-        tvYear = (TextView) findViewById(R.id.tvYear);
-        tvDescription = (TextView) findViewById(R.id.tvDescription);
-        photo = (ImageView) findViewById(R.id.itemPhoto);
+    public static ItemFragment newInstance(long id) {
+        ItemFragment fragment = new ItemFragment();
+        Bundle args = new Bundle();
+        args.putLong("id", id);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
-        findViewById(R.id.editButton).setOnClickListener(new View.OnClickListener() {
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_item, container, false);
+    }
+
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        db = new DBHelper(getActivity());
+        id = getArguments().getLong("id", -1);
+        tvName = (TextView) view.findViewById(R.id.tvName);
+        tvCategory = (TextView) view.findViewById(R.id.tvCategory);
+        tvYear = (TextView) view.findViewById(R.id.tvYear);
+        tvDescription = (TextView) view.findViewById(R.id.tvDescription);
+        photo = (ImageView) view.findViewById(R.id.itemPhoto);
+
+        view.findViewById(R.id.editButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(ItemActivity.this, EditActivity.class);
-                intent.putExtra("id", id);
-                startActivity(intent);
+                ((MainActivity) getActivity()).showFragment(EditFragment.newInstance(id), "edit");
             }
         });
-        findViewById(R.id.backButton).setOnClickListener(new View.OnClickListener() {
+        view.findViewById(R.id.backButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish();
+                getFragmentManager().popBackStack();
             }
         });
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
+        getActivity().setTitle(R.string.item_title);
         Cursor cursor = db.getItem(id);
         if (cursor.moveToFirst()) {
             tvName.setText(cursor.getString(cursor.getColumnIndexOrThrow("name")));
@@ -55,9 +68,9 @@ public class ItemActivity extends Activity {
             String year = cursor.getString(cursor.getColumnIndexOrThrow("year"));
             tvYear.setText("Рік: " + (year.isEmpty() ? "не вказано" : year));
             tvDescription.setText(cursor.getString(cursor.getColumnIndexOrThrow("description")));
-            showPhoto(this, photo, cursor.getString(cursor.getColumnIndexOrThrow("photo")));
+            showPhoto(getActivity(), photo, cursor.getString(cursor.getColumnIndexOrThrow("photo")));
         } else {
-            finish();
+            getFragmentManager().popBackStack();
         }
         cursor.close();
     }
@@ -90,8 +103,8 @@ public class ItemActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroyView() {
         db.close();
-        super.onDestroy();
+        super.onDestroyView();
     }
 }
